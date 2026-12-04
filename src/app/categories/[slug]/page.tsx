@@ -5,6 +5,7 @@ import Breadcrumbs from '@/components/Breadcrumbs';
 import VendorCard from '@/components/VendorCard';
 import { getCategories, getCategoryTopVendors } from '@/lib/directus';
 import { getCategorySEO } from '@/lib/category-seo-data';
+import { categoryFaqData } from '@/lib/category-content';
 import areaLinksJson from '@/lib/area-links.json';
 
 type AreaLink = { slug: string; name: string; count: number };
@@ -67,6 +68,7 @@ export default async function CategoryPage({
   if (!category) notFound();
 
   const seo = getCategorySEO(slug);
+  const faqs = categoryFaqData[slug] ?? [];
   const vendors = await getCategoryTopVendors(category.id, 12);
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL
     || 'https://www.easyfinder.ae';
@@ -103,6 +105,22 @@ export default async function CategoryPage({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
+      {faqs.length > 0 && (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'FAQPage',
+              mainEntity: faqs.map((f) => ({
+                '@type': 'Question',
+                name: f.q,
+                acceptedAnswer: { '@type': 'Answer', text: f.a },
+              })),
+            }),
+          }}
+        />
+      )}
 
       <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
         <Breadcrumbs
@@ -169,6 +187,25 @@ export default async function CategoryPage({
               ))}
             </div>
           </nav>
+        )}
+
+        {/* Unique per-category FAQ content (also mirrored in FAQPage JSON-LD) */}
+        {faqs.length > 0 && (
+          <section className="mt-12 border-t border-border-soft pt-8" aria-labelledby="cat-faq-heading">
+            <h2 id="cat-faq-heading" className="text-xl font-semibold text-ink">
+              Common questions about {category.name.toLowerCase()} in the UAE
+            </h2>
+            <div className="mt-4 grid gap-6 md:grid-cols-3">
+              {faqs.map((f) => (
+                <div key={f.q}>
+                  <h3 className="text-base font-semibold text-ink">{f.q}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-text-muted">
+                    {f.a}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
         )}
 
         {/* CTA → full filtered directory (query string = list view, not a landing page) */}

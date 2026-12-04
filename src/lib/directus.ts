@@ -37,7 +37,7 @@ export type Vendor = {
   description: string;
   notes: string;
   verified: boolean;
-  status: 'draft' | 'published' | 'pending';
+  status: 'draft' | 'published' | 'rejected';
   latitude: number | null;    // ← NEW
   longitude: number | null;   // ← NEW
   date_created?: string; // ✅ ADD THIS
@@ -84,7 +84,7 @@ export type Review = {
   user: string | { id: string; first_name: string; last_name: string };
   rating: number;
   comment: string;
-  status: 'draft' | 'published' | 'pending';
+  status: 'Pending' | 'Approved' | 'Rejected';
   created_at: string;
   helpful_count?: number;
 };
@@ -642,7 +642,9 @@ export async function getReviewsByVendor(vendorId: number): Promise<Review[]> {
       readItems('reviews', {
         filter: {
           vendor: { _eq: vendorId },
-          status: { _eq: 'published' },
+          // reviews vocabulary is Pending/Approved/Rejected — 'published' never
+          // exists here, so approved reviews only display when filtering 'Approved'
+          status: { _in: ['Approved'] },
         },
         fields: [
           'id',
@@ -711,7 +713,7 @@ export async function getReviewsForVendors(vendorIds: number[]): Promise<Pick<Re
           readItems('reviews', {
             filter: {
               vendor: { _in: chunk },
-              status: { _eq: 'published' },
+              status: { _in: ['Approved'] }, // reviews vocabulary: Pending/Approved/Rejected
             },
             fields: ['id', 'rating', 'vendor'],
             limit: -1, // Fetch all matching reviews
@@ -751,7 +753,11 @@ export async function submitReviewClient(
       },
       body: JSON.stringify({
         ...reviewData,
-        status: 'pending',
+        // reviews.status vocabulary is Pending/Approved/Rejected (capitalized,
+        // default 'Pending'). Directus status service force-gates non-admin
+        // creates to the draft-level status 'Pending'; sending lowercase
+        // 'pending' fails FAILED_VALIDATION. Keep exactly 'Pending'.
+        status: 'Pending',
       }),
     });
 

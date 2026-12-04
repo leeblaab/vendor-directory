@@ -600,7 +600,11 @@ export async function submitVendor(
       body: JSON.stringify({
         ...vendorData,
         slug,
-        status: 'pending',
+        // Directus core status service: non-admins may ONLY create items with
+        // status 'draft' on this collection ('pending' is rejected with
+        // FAILED_VALIDATION — see 2026-12-04 audit). Admin moderates draft →
+        // published/rejected. Do not change to 'pending'.
+        status: 'draft',
         verified: false,
         service_areas: JSON.stringify(vendorData.service_areas),
       }),

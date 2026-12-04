@@ -472,7 +472,10 @@ export async function registerUser(data: {
         password: data.password,
         first_name: data.first_name,
         last_name: data.last_name || '',
-        status: 'active',
+        // No status/role here: the public directus_users-create policy whitelists
+        // fields to [first_name, last_name, email, password] (2026-12-04 security
+        // hardening — anonymous role escalation was possible before). Directus
+        // defaults to status='active', role=null, which is exactly what we want.
       }),
     });
 

@@ -38,14 +38,14 @@ export default function ReviewList({ reviews, vendorId }: ReviewListProps) {
             <div className="flex items-center gap-3">
               {/* User Avatar */}
               <div className="w-10 h-10 rounded-full bg-gradient-to-br from-brass to-brass-deep flex items-center justify-center text-white font-semibold">
-                {typeof review.user === 'object'
+                {review.user && typeof review.user === 'object'
                   ? `${review.user.first_name?.[0] || ''}${review.user.last_name?.[0] || ''}`.toUpperCase()
                   : '?'}
               </div>
               
               <div>
                 <h4 className="font-semibold text-ink">
-                  {typeof review.user === 'object'
+                  {review.user && typeof review.user === 'object'
                     ? `${review.user.first_name} ${review.user.last_name}`
                     : 'Anonymous User'}
                 </h4>

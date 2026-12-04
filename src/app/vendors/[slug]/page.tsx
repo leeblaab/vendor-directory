@@ -219,7 +219,8 @@ export default async function VendorPage({ params }: { params: Promise<{ slug: s
         '@type': 'Review',
         author: {
           '@type': 'Person',
-          name: typeof review.user === 'object' 
+          // `typeof null === 'object'` is true — must guard null user or SSR 500s
+          name: review.user && typeof review.user === 'object'
             ? `${review.user.first_name} ${review.user.last_name || ''}`.trim()
             : 'Verified Customer',
         },
